@@ -63,6 +63,26 @@ the output at all, and this decides what reaches Claude. Raising the level past
 Above `error`, each line carries its severity and the closing instruction
 changes to match — the errors get fixed, the rest is passed along as advice.
 
+## The stop hook
+
+The edit hook sees a file only when the assistant writes it with its editing
+tools. A file rewritten by a script, `sed`, or a heredoc gets past it.
+`hooks/vale-stop.sh` covers those. When the assistant finishes a turn, it lints
+the files that changed during the turn and that the edit hook was never given,
+and holds the turn open once so the alerts get fixed.
+
+It reports at the same level as the edit hook, and it is silent in the same
+cases. It also stays out of the way when:
+
+- the turn was already continued by a stop hook, so there is one reminder a
+  turn and no loop;
+- more than 20 files changed, which is a build step and not an edit;
+- the file is ignored by git, or was last changed before the turn began.
+
+A file you change in your own editor while the assistant works is newer than
+the turn, so it can appear in the report. The assistant is told to leave any
+file it did not change.
+
 ## The commit hook
 
 A second hook, `hooks/vale-commit.sh`, runs after the assistant makes a commit.

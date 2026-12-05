@@ -38,6 +38,12 @@ case "$file" in
 esac
 [ -n "$file" ] && [ -f "$file" ] || exit 0
 
+# Tell the stop hook this file has been here, so it is not reported twice.
+sid=$(printf '%s\n' "$payload" |
+	sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([A-Za-z0-9_-]*\)".*/\1/p' |
+	head -n 1)
+[ -n "$sid" ] && printf '%s\n' "$file" >>"${TMPDIR:-/tmp}/vale-seen.$sid" 2>/dev/null
+
 # Prose formats, and the source languages whose comments Vale reads. A
 # source file is only ever linted if the project's configuration has a
 # section matching it; otherwise Vale reports nothing and the hook stays
@@ -116,6 +122,11 @@ fi
 # lines are joined. Alert messages quote the text they matched, so every one
 # of these appears in practice.
 emit() {
+	# The stop hook gathers several files into one report and wraps that.
+	if [ "${VALE_HOOK_PLAIN:-}" = 1 ]; then
+		printf '%s\n' "$1"
+		return
+	fi
 	printf '%s' "$1" | awk '
 		BEGIN { printf "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"" }
 		{

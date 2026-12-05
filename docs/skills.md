@@ -13,6 +13,7 @@ the task fits — or call them directly.
 | `/vale:write-guide` | "document our vale rules" | Writes a readable style guide from the config — what blocks, the style choices and why, the vocabulary — in Markdown, MDX, AsciiDoc, reStructuredText, Org or HTML. |
 | `/vale:rule` | "flag this phrase" | Writes one rule for a house convention, with a case that fires and a case that must not, proves it with `vale test`, and counts it on the real corpus before it is enabled. |
 | `/vale:ignore` | "it's flagging our shortcodes" | Takes text that isn't prose — shortcodes, templating tags, generated blocks, one quoted passage — out of Vale's view at the narrowest scope that works, without switching a rule off. |
+| `/vale:voice` | "write it the way I write" | Builds a style from a corpus of your own writing, in any format Vale reads: the habits it never has, the ones it always has, and how it reads. Tests the measures on writing they have not seen, and switches off the packaged rules that report your own phrases. |
 | `/vale:commits` | "lint our commit messages" | Scores your recent history against the common conventions, sets up the one it already follows, and adds the hook and the CI check. |
 | `/vale:fix` | "make vale pass" | Fixes error-level alerts a file at a time, applying the replacement each rule defines. One pull request per file. |
 | `/vale:triage` | "where do we start" | Turns a first run on an existing corpus into a decision per rule — fix, keep, downgrade, or switch off — and writes the agreed ones into `.vale.ini` with the reason. |
