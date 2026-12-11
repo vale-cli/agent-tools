@@ -1,11 +1,25 @@
 # Vale agent tools
 
-Agent skills, a linting hook, and Vale's MCP server, packaged for coding
-assistants.
+Your assistant writes the docs. Something should check them.
 
-Everything here drives [Vale](https://vale.sh), the prose linter. The skills run
-the CLI in your repository — they edit your files and open your pull requests,
-and they need no account.
+These tools put [Vale](https://vale.sh), the prose linter, in a coding
+assistant's loop: hooks that lint every file and commit it writes, Vale's MCP
+server for when it wants to check first, and thirteen skills that set Vale up
+and shape it to how your team writes. All of it is free and runs on your
+machine, with no account.
+
+## Why a linter, when the model has the style guide
+
+A style guide in the prompt is a request. A rule is a check.
+
+- **The same answer every time.** A rule matches or it doesn't, in the
+  assistant's session, in your editor, and in CI.
+- **No model call.** Vale runs locally and the hooks say nothing when the text
+  is clean, so checking every edit spends no tokens.
+- **It reads the markup.** Markdown, MDX, AsciiDoc, and reStructuredText are
+  parsed, so a rule about prose leaves code blocks and URLs alone.
+- **Rules your team can review.** Each is a short YAML file; a change to the
+  house style is a pull request.
 
 ## Install
 
@@ -60,11 +74,11 @@ follow skills/onboard/SKILL.md to set up Vale in this repository.
 
 ## What's here
 
-| | | Needs an account |
+| | | Acts |
 |---|---|---|
-| [Skills](docs/skills.md) | Thirteen `/vale:` skills — setup, doctor, rules, vocabulary, CI, fixes. | no |
-| [Hooks](docs/hooks.md) | Lint each file Claude edits, and each commit it makes. | no |
-| [MCP server](docs/mcp.md) | `vale mcp`: the engine as tools, for linting and for writing and testing rules. | no |
+| [Hooks](docs/hooks.md) | Lint each file Claude edits and each commit it makes, and hand the alerts back in the same turn. | on every edit |
+| [MCP server](docs/mcp.md) | `vale mcp`: the engine as tools, for linting a draft and for writing and testing rules. | when the assistant asks |
+| [Skills](docs/skills.md) | Thirteen `/vale:` skills — setup, doctor, rules, vocabulary, CI, fixes. | when you ask |
 
 Three experimental plugins in the same marketplace:
 
@@ -75,9 +89,17 @@ Three experimental plugins in the same marketplace:
 - [`vale-lsp`](plugins/vale-lsp) connects Vale's language server; use it or the
   edit hook, not both.
 
+## Other assistants
+
+The hooks are a Claude Code plugin; the rest is not tied to it. `skills/` is a
+plain skills directory, and `vale mcp` works in any MCP client: see
+[the MCP server](docs/mcp.md) for Cursor, VS Code, Codex, and Gemini CLI, and
+for the line that tells an assistant with no hooks when to call it.
+
 ## Requirements
 
 The skills need `vale` on `PATH`; the hooks also need `jq` and a POSIX shell.
+The MCP server needs Vale 3.31.0 or later.
 On Windows, install Git Bash (Git for Windows includes it). Each part is
 independent, and a missing piece degrades quietly rather than breaking the
 others.

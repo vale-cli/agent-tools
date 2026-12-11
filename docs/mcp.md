@@ -26,8 +26,16 @@ there is nothing to add. Without the plugin, from the project:
 claude mcp add vale -- vale mcp
 ```
 
+In Codex and Gemini CLI:
+
+```
+codex mcp add vale -- vale mcp
+gemini mcp add vale vale mcp
+```
+
 In any other client, add it as a local server whose working directory is the
-project:
+project. Cursor reads this from `.cursor/mcp.json`, and VS Code from
+`.mcp.json` at the workspace root:
 
 ```json
 {
@@ -42,6 +50,17 @@ project:
 
 Run `/mcp` and look for `vale`. Ask the assistant which rules apply to a file
 and it should call `list_rules`.
+
+### Where there are no hooks
+
+The [hooks](hooks.md) run Vale on every edit in Claude Code. In a client
+without them, tell the assistant when to call the server, in `AGENTS.md` or
+wherever it reads its instructions:
+
+```
+After you write or edit prose, call Vale's lint_text tool with the file's
+path and fix every error it reports. Never disable a rule to clear an alert.
+```
 
 ## The tools
 
