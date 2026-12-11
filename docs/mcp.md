@@ -19,7 +19,8 @@ what `vale sync` does; the rest only read.
 
 ## Set it up
 
-In Claude Code, from the project:
+This plugin registers it as `vale`, so in Claude Code with the plugin installed
+there is nothing to add. Without the plugin, from the project:
 
 ```
 claude mcp add vale -- vale mcp
@@ -69,13 +70,6 @@ A tool that takes a rule takes it as YAML (`rule`) or as a file in the project
 assistant makes the change with its own tools.
 
 The server is experimental: the tools and their arguments may change.
-
-## The hosted server
-
-The plugin also registers `vale-cms`, the server [Vale CMS](https://vale.sh/cms)
-hosts for its subscribers. It needs a Vale CMS Pro or Site subscription and
-answers with a 401 naming Vale CMS without one. Nothing else in this plugin
-depends on it, and `vale mcp` works without it.
 
 ## How the pieces relate
 
