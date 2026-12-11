@@ -1,52 +1,93 @@
 # The MCP server
 
 Ask an assistant for a Vale rule and it will write plausible YAML. Whether it
-compiles, whether the regex matches anything, whether the config still loads —
-it has no way to find out, so you find out later, in CI.
+compiles, whether the regex matches anything, whether it fires on text it
+should leave alone — it has no way to find out, so you find out later, in CI.
 
-The MCP server gives it the real engine to check against: `scaffold_rule` to
-start from something valid, `diagnose_rule` and `test_rule` to find out whether
-it works, `stress_rule` for the false positives the examples miss, `diff_rule`
-before changing a rule already in use, `audit_style` for what the style costs to
-run, and the rest.
+Vale's MCP server gives it the real engine to check against. It is part of
+Vale itself, free and MIT-licensed like the rest of it:
 
-It is the same engine behind [Vale CMS](https://vale.sh/cms), the hosted editor
-— here showing a `.vale.ini` beside the rules it resolves to, with
-`write-good.E-Prime` struck through because line 13 disables it:
+```
+vale mcp
+```
 
-![The Vale CMS editor with a .vale.ini open on the left and its resolved rule list on the right: eleven rules on, one off.](../.github/media/cms.png)
+It needs Vale 3.31.0 or later. It runs on your machine, in your project, over
+stdio: it reads the `.vale.ini` found from the directory it is started in and
+that configuration's `StylesPath`. There is no account and nothing is sent
+anywhere. One tool, `sync`, writes files and uses the network, because that is
+what `vale sync` does; the rest only read.
 
-**This one is not free.** It needs an active Vale CMS Pro or Site subscription,
-and there's a one-month trial. Claude Code prompts you to sign in the first time
-a tool is called; other clients paste an MCP token from Settings in Vale CMS.
-Until then the server answers with a 401 explaining exactly that — nothing else
-in this plugin depends on it, and the skills and hook work without it.
+## Set it up
 
-## Check it works
+In Claude Code, from the project:
 
-Run `/mcp` and look for `vale-cms`. Ask Claude to scaffold a Vale rule and it
-should call a tool. Without a subscription every call returns a 401 naming Vale
-CMS — that is the server working, not a broken install.
+```
+claude mcp add vale -- vale mcp
+```
 
-## How this relates to Vale CMS
+In any other client, add it as a local server whose working directory is the
+project:
 
-[Vale](https://vale.sh) is the free, MIT-licensed linter.
-[Vale CMS](https://vale.sh/cms) is a paid hosted product running Vale's engine —
-the same twelve check types, the same regex compilation, the same scopes. This
-repository sits across both:
+```json
+{
+  "mcpServers": {
+    "vale": {
+      "command": "vale",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Run `/mcp` and look for `vale`. Ask the assistant which rules apply to a file
+and it should call `list_rules`.
+
+## The tools
+
+For linting what the assistant writes:
+
+| Tool | What it does |
+|---|---|
+| `lint_text` | Lints text, or a file, with the project's own configuration. |
+| `list_rules` | Lists the rules the configuration runs on a file, with their levels. |
+| `explain_rule` | Explains the rule an alert names: its message, level, link, file and YAML. |
+| `sync` | Runs `vale sync`, installing the packages the configuration names. |
+
+For writing and maintaining rules:
+
+| Tool | What it does |
+|---|---|
+| `scaffold_rule` | A valid starter rule for a check type, with the path to save it at. |
+| `diagnose_rule` | Compiles a rule and reports any error with its position. |
+| `test_rule` | Runs a rule over inputs and says which it flagged. |
+| `stress_rule` | Builds near misses from the rule's own tokens, for the false positives its examples miss. |
+| `diff_rule` | Runs two versions of a rule over your documents and lists the alerts the change adds and removes. |
+| `audit_style` | Finds defects in a style that compiling doesn't catch, and what each rule costs to run. |
+
+A tool that takes a rule takes it as YAML (`rule`) or as a file in the project
+(`path`). The server never edits a rule: it returns what it found, and the
+assistant makes the change with its own tools.
+
+The server is experimental: the tools and their arguments may change.
+
+## The hosted server
+
+The plugin also registers `vale-cms`, the server [Vale CMS](https://vale.sh/cms)
+hosts for its subscribers. It needs a Vale CMS Pro or Site subscription and
+answers with a 401 naming Vale CMS without one. Nothing else in this plugin
+depends on it, and `vale mcp` works without it.
+
+## How the pieces relate
 
 | | Runs where | Needs an account |
 |---|---|---|
 | **Skills** | the `vale` CLI, in your repository | no |
 | **Hook** | the `vale` CLI, on your machine | no |
-| **MCP server** | Vale CMS, at `api.vale.sh` | yes |
+| **MCP server** | `vale mcp`, on your machine | no |
 
 The hook and most of the skills **consume** styles — they run rules that
 already exist and act on the alerts. `tune` and `from-guide` also write rules,
-and check them the way anyone can: with `vale test`, against cases kept beside
-the rule. The MCP server goes further than a pass or fail — diagnosing why a
-pattern does not match, stress-testing for false positives the cases miss,
-diffing a change against a rule already in use. That is why it is the paid
-piece: running and testing a linter is Vale's job and it is free, while
-handing an assistant a live engine to check its own work against is what Vale
-CMS is.
+and check them with `vale test`, against cases kept beside the rule. The MCP
+server goes further than a pass or fail: diagnosing why a pattern does not
+compile, stress-testing for false positives the cases miss, and diffing a
+change against a rule already in use.

@@ -1,6 +1,6 @@
 # Vale agent tools
 
-Agent skills, a linting hook, and the Vale CMS MCP server, packaged for coding
+Agent skills, a linting hook, and Vale's MCP server, packaged for coding
 assistants.
 
 Everything here drives [Vale](https://vale.sh), the prose linter. The skills run
@@ -64,7 +64,7 @@ follow skills/onboard/SKILL.md to set up Vale in this repository.
 |---|---|---|
 | [Skills](docs/skills.md) | Thirteen `/vale:` skills — setup, doctor, rules, vocabulary, CI, fixes. | no |
 | [Hooks](docs/hooks.md) | Lint each file Claude edits, and each commit it makes. | no |
-| [MCP server](docs/mcp.md) | The Vale CMS engine, for writing and testing rules. | yes |
+| [MCP server](docs/mcp.md) | `vale mcp`: the engine as tools, for linting and for writing and testing rules. | no |
 
 Three experimental plugins in the same marketplace:
 
