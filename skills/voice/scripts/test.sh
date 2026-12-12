@@ -35,7 +35,7 @@ long "one more option" >corpus/four.adoc
 
 # Clipped statements, opened with a conjunction, in one long paragraph.
 short() {
-	echo "The run is fast. So the cache helps. It skips old files. And $1 stays the same. The rule fires once. That is the test, not the goal. Nothing else moves. The page is clean. It reads well. The fix is small."
+	echo "The run is fast. So the cache helps. It skips old files. And $1 stays the same. The rule fires once. This was the test, not the goal. Nothing else moves. The page is clean. It reads well. The fix is small."
 }
 short "the output" >contrast/a.md
 short "the report" >contrast/b.md
@@ -55,6 +55,9 @@ out=$(voice mine corpus contrast)
 has "a habit only the contrast has is a ban" "ban: the corpus never does this" "$(row "$out" Clipped)"
 has "an opener only the contrast has is a ban" "ban:" "$(row "$out" StartsSo)"
 has "a habit only the corpus has is required" "require:" "$(row "$out" You)"
+has "full forms required ban contractions" "require:" "$(row "$out" Uncontracted)"
+has "a habit whose opposite is required is a ban" "ban: the corpus does the opposite" "$(row "$out" Contracted)"
+has "a habit with no opposite keeps its verdict" " -" "$(row "$out" Latin)"
 has "every candidate has a row" "Latin" "$out"
 
 out=$(voice profile corpus)

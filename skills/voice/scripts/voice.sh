@@ -112,15 +112,23 @@ mine)
 	echo "Per 1,000 words:"
 	echo
 	printf '%-16s %8s %9s   %s\n' Rule corpus contrast verdict
+	# A habit whose opposite is required is banned.
 	jq -r --slurpfile c "$work/corpus.json" --slurpfile x "$work/contrast.json" '
-		.[] as $n
-		| ($c[0][$n] // 0) as $a | ($x[0][$n] // 0) as $b
-		| [$n, $a, $b,
-			(if $a == 0 and $b >= 0.5 then "ban: the corpus never does this"
-			 elif $b == 0 and $a >= 2 then "require: the corpus does, the contrast never"
-			 elif $a >= 2 and $a >= 3 * $b then "require: far more common in the corpus"
-			 elif $b >= 2 and $b >= 3 * $a then "consider a ban: rare in the corpus"
-			 else "-" end)]
+		{Contracted: "Uncontracted", Uncontracted: "Contracted",
+		 SerialComma: "NoSerialComma", NoSerialComma: "SerialComma"} as $opp
+		| (map(. as $n
+			| ($c[0][$n] // 0) as $a | ($x[0][$n] // 0) as $b
+			| {key: $n, value: {a: $a, b: $b, v:
+				(if $a == 0 and $b >= 0.5 then "ban: the corpus never does this"
+				 elif $b == 0 and $a >= 2 then "require: the corpus does, the contrast never"
+				 elif $a >= 2 and $a >= 3 * $b then "require: far more common in the corpus"
+				 elif $b >= 2 and $b >= 3 * $a then "consider a ban: rare in the corpus"
+				 else "-" end)}})
+			| from_entries) as $r
+		| .[] as $n | $r[$n] as $e
+		| (if ($e.v | test("^(-|consider)")) and ($r[$opp[$n] // ""].v // "" | startswith("require"))
+			then "ban: the corpus does the opposite" else $e.v end) as $v
+		| [$n, $e.a, $e.b, $v]
 		| @tsv' "$work/names.json" |
 		awk -F '\t' '{ printf "%-16s %8s %9s   %s\n", $1, $2, $3, $4 }'
 	;;

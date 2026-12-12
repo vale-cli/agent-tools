@@ -60,8 +60,12 @@ files is thin evidence, and the user knows which habits are theirs.
 its test cases. Name the style for the writer or the publication, never
 `Voice`.
 
-For a `require` verdict, write an `occurrence` rule with a `min`, since the
-candidate reports each use:
+A `require` on `Contracted`, `Uncontracted`, `SerialComma`, or
+`NoSerialComma` needs no rule of its own. `mine` bans its opposite, and that
+ban holds it.
+
+For any other `require` verdict, write an `occurrence` rule with a `min`,
+since the candidate reports each use:
 
 ```yaml
 # styles/House/Address.yml
