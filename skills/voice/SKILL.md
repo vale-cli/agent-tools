@@ -60,8 +60,8 @@ files is thin evidence, and the user knows which habits are theirs.
 its test cases. Name the style for the writer or the publication, never
 `Voice`.
 
-A `require` on `Contracted`, `Uncontracted`, `SerialComma`, or
-`NoSerialComma` needs no rule of its own. `mine` bans its opposite, and that
+A `require` on `Contracted`, `Uncontracted`, `SerialComma`,
+`NoSerialComma`, `Numeral`, or `Spelled` needs no rule of its own. `mine` bans its opposite, and that
 ban holds it.
 
 For any other `require` verdict, write an `occurrence` rule with a `min`,

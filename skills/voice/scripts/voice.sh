@@ -115,7 +115,8 @@ mine)
 	# A habit whose opposite is required is banned.
 	jq -r --slurpfile c "$work/corpus.json" --slurpfile x "$work/contrast.json" '
 		{Contracted: "Uncontracted", Uncontracted: "Contracted",
-		 SerialComma: "NoSerialComma", NoSerialComma: "SerialComma"} as $opp
+		 SerialComma: "NoSerialComma", NoSerialComma: "SerialComma",
+		 Numeral: "Spelled", Spelled: "Numeral"} as $opp
 		| (map(. as $n
 			| ($c[0][$n] // 0) as $a | ($x[0][$n] // 0) as $b
 			| {key: $n, value: {a: $a, b: $b, v:
