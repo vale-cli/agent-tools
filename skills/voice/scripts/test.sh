@@ -102,5 +102,11 @@ mkdir few && cp corpus/one.md corpus/two.md few
 out=$(voice profile few 2>&1)
 has "two files are too few for a profile" "at least three files" "$out"
 
+# habits.json describes every rule, and each pair points both ways.
+names=$(ls "$here/../styles/Voice" | sed -n 's/\.yml$//p' | jq -R . | jq -sc 'sort')
+has "every rule has an entry in habits.json" "$names" "$(jq -c 'keys' "$here/../habits.json")"
+has "each opposite names its own opposite back" "[]" \
+	"$(jq -c '. as $h | to_entries | map(select(.value.opposite and $h[.value.opposite].opposite != .key) | .key)' "$here/../habits.json")"
+
 [ "$fails" -eq 0 ] && echo "all passed" || echo "$fails failed"
 exit "$fails"

@@ -112,11 +112,10 @@ mine)
 	echo "Per 1,000 words:"
 	echo
 	printf '%-16s %8s %9s   %s\n' Rule corpus contrast verdict
-	# A habit whose opposite is required is banned.
-	jq -r --slurpfile c "$work/corpus.json" --slurpfile x "$work/contrast.json" '
-		{Contracted: "Uncontracted", Uncontracted: "Contracted",
-		 SerialComma: "NoSerialComma", NoSerialComma: "SerialComma",
-		 Numeral: "Spelled", Spelled: "Numeral"} as $opp
+	# A habit whose opposite is required is banned. habits.json names the pairs.
+	jq -r --slurpfile c "$work/corpus.json" --slurpfile x "$work/contrast.json" \
+		--slurpfile h "$here/habits.json" '
+		($h[0] | map_values(.opposite // empty)) as $opp
 		| (map(. as $n
 			| ($c[0][$n] // 0) as $a | ($x[0][$n] // 0) as $b
 			| {key: $n, value: {a: $a, b: $b, v:
