@@ -4,7 +4,7 @@ Your assistant writes the docs. Something should check them.
 
 These tools put [Vale](https://vale.sh), the prose linter, in a coding
 assistant's loop: hooks that lint every file and commit it writes, Vale's MCP
-server for when it wants to check first, and thirteen skills that set Vale up
+server for when it wants to check first, and fifteen skills that set Vale up
 and shape it to how your team writes. All of it is free and runs on your
 machine, with no account.
 
@@ -35,7 +35,7 @@ The plugin drives the `vale` binary; it doesn't bundle it. `/vale:onboard` and
 `/vale:setup` install it if it is missing, or see
 [installation](https://docs.vale.sh/topics/installation).
 
-Type `/vale:` and thirteen completions should appear. The hook runs on
+Type `/vale:` and fifteen completions should appear. The hook runs on
 *Claude's* edits, not yours, and is silent unless a file has an error-level
 alert; `/vale:doctor` checks the setup if it seems quiet.
 
@@ -78,7 +78,7 @@ follow skills/onboard/SKILL.md to set up Vale in this repository.
 |---|---|---|
 | [Hooks](docs/hooks.md) | Lint each file Claude edits and each commit it makes, and hand the alerts back in the same turn. | on every edit |
 | [MCP server](docs/mcp.md) | `vale mcp`: the engine as tools, for linting a draft and for writing and testing rules. | when the assistant asks |
-| [Skills](docs/skills.md) | Thirteen `/vale:` skills — setup, doctor, rules, vocabulary, CI, fixes. | when you ask |
+| [Skills](docs/skills.md) | Fifteen `/vale:` skills — setup, doctor, rules, vocabulary, CI, fixes. | when you ask |
 
 Three experimental plugins in the same marketplace:
 
